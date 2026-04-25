@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terra & Kiln - Artisan Pottery Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        clay: {
+                            50: '#FDF8F3',
+                            100: '#F5EDE3',
+                            200: '#E8D5C4',
+                            300: '#D4B89A',
+                            400: '#C19A6B',
+                            500: '#A67C52',
+                            600: '#8B6239',
+                            700: '#6B4423',
+                            800: '#4A2E17',
+                            900: '#2C1A0E'
+                        },
+                        terracotta: {
+                            400: '#C94A3A',
+                            500: '#B54234',
+                            600: '#9C382B'
+                        },
+                        sage: {
+                            400: '#7A8B6E',
+                            500: '#5E6B54'
+                        },
+                        stone: '#B9BEB8',
+                        cloud: '#F3F2EE'
+                    },
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['DM Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .page { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #C94A3A;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .btn-primary {
+            background: linear-gradient(135deg, #C94A3A 0%, #B54234 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(201, 74, 58, 0.4);
+        }
+        .card-hover { transition: all 0.4s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.15); }
+        .image-zoom { overflow: hidden; }
+        .image-zoom img { transition: transform 0.6s ease; }
+        .image-zoom:hover img { transform: scale(1.1); }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #C94A3A;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2C1A0E;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: #2C1A0E;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        .mobile-menu.open { transform: translateX(0); }
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        @media (max-width: 768px) {
+            .parallax-bg { background-attachment: scroll; }
+        }
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #E8D5C4;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quantity-btn:hover { background: #F5EDE3; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        .search-dropdown {
+            transform: translateY(-10px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .search-dropdown.open {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .wishlist-btn.active { color: #C94A3A; }
+        .wishlist-btn.active i { font-weight: 900; }
+        .compare-checkbox:checked + label { background: #C94A3A; color: white; border-color: #C94A3A; }
+        .sticky-add-cart {
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        .sticky-add-cart.visible { transform: translateY(0); }
+        .progress-bar {
+            height: 3px;
+            background: #E8D5C4;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: #C94A3A;
+            transition: width 0.3s ease;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+        }
+        @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="font-sans text-clay-800 bg-cloud antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-white/95 backdrop-blur-md z-50 border-b border-clay-100 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <button onclick="navigateTo('home')" class="flex items-center space-x-3 group">
+                    <div class="w-10 h-10 bg-terracotta-500 rounded-full flex items-center justify-center text-white font-serif text-xl font-bold group-hover:rotate-12 transition-transform">T</div>
+                    <span class="font-serif text-2xl font-bold text-clay-900 tracking-wide">Terra & Kiln</span>
+                </button>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="navigateTo('home')" class="nav-link font-medium text-clay-700 hover:text-terracotta-500 transition-colors" data-page="home">Home</button>
+                    <button onclick="navigateTo('collection')" class="nav-link font-medium text-clay-700 hover:text-terracotta-500 transition-colors" data-page="collection">Collection</button>
+                    <button onclick="navigateTo('studio')" class="nav-link font-medium text-clay-700 hover:text-terracotta-500 transition-colors" data-page="studio">Studio</button>
+                    <button onclick="navigateTo('contact')" class="nav-link font-medium text-clay-700 hover:text-terracotta-500 transition-colors" data-page="contact">Visit Us</button>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleSearch()" class="p-2 hover:bg-clay-50 rounded-full transition-colors">
+                        <i class="fas fa-search text-clay-700 text-lg"></i>
+                    </button>
+                    <button onclick="toggleCart()" class="relative p-2 hover:bg-clay-50 rounded-full transition-colors">
+                        <i class="fas fa-shopping-bag text-clay-700 text-lg"></i>
+                        <span id="cart-badge" class="absolute -top-1 -right-1 bg-terracotta-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                    </button>
+                    <button class="hamburger md:hidden p-2" onclick="toggleMobileMenu()">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Dropdown -->
+        <div id="search-dropdown" class="search-dropdown absolute top-full left-0 right-0 bg-white border-b border-clay-100 shadow-lg">
+            <div class="max-w-3xl mx-auto px-4 py-6">
+                <div class="relative">
+                    <input type="text" id="search-input" placeholder="Search for vases, mugs, workshops..." 
+                           class="w-full px-6 py-4 pl-14 rounded-full border-2 border-clay-200 focus:outline-none focus:border-terracotta-500 text-lg"
+                           oninput="handleSearch(this.value)">
+                    <i class="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-clay-400 text-lg"></i>
+                    <button onclick="toggleSearch()" class="absolute right-5 top-1/2 transform -translate-y-1/2 text-clay-400 hover:text-clay-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div id="search-results" class="mt-4 max-h-96 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu fixed top-0 right-0 w-80 h-full bg-white shadow-2xl z-50 p-8 md:hidden" id="mobile-menu">
+            <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-clay-700 hover:text-terracotta-500">
+                <i class="fas fa-times text-2xl"></i>
+            </button>
+            <div class="mt-16 flex flex-col space-y-6">
+                <button onclick="navigateTo('home'); toggleMobileMenu()" class="text-left font-serif text-2xl text-clay-800 hover:text-terracotta-500 transition-colors">Home</button>
+                <button onclick="navigateTo('collection'); toggleMobileMenu()" class="text-left font-serif text-2xl text-clay-800 hover:text-terracotta-500 transition-colors">Collection</button>
+                <button onclick="navigateTo('studio'); toggleMobileMenu()" class="text-left font-serif text-2xl text-clay-800 hover:text-terracotta-500 transition-colors">Studio</button>
+                <button onclick="navigateTo('contact'); toggleMobileMenu()" class="text-left font-serif text-2xl text-clay-800 hover:text-terracotta-500 transition-colors">Visit Us</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform duration-300 translate-x-full" id="cart-panel">
+            <div class="p-6 border-b border-clay-100 flex justify-between items-center">
+                <h3 class="font-serif text-2xl font-bold text-clay-900">Your Cart</h3>
+                <button onclick="toggleCart()" class="text-clay-500 hover:text-clay-900"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="cart-items" class="p-6 overflow-y-auto h-[calc(100%-280px)]">
+                <div class="text-center text-clay-400 py-12">
+                    <i class="fas fa-shopping-basket text-4xl mb-4"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-6 bg-white border-t border-clay-100">
+                <div class="flex justify-between mb-2 text-sm text-clay-500">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="flex justify-between mb-2 text-sm text-clay-500">
+                    <span>Shipping</span>
+                    <span id="cart-shipping">Calculated at checkout</span>
+                </div>
+                <div class="flex justify-between mb-4 font-bold text-lg border-t border-clay-100 pt-4">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button onclick="checkout()" class="w-full btn-primary text-white py-4 rounded-lg font-semibold flex items-center justify-center gap-2">
+                    <span>Checkout</span>
+                    <div class="loader" id="checkout-loader"></div>
+                </button>
+                <p class="text-center text-xs text-clay-400 mt-3">Free shipping on orders over $150</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wishlist Sidebar -->
+    <div id="wishlist-sidebar" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleWishlist()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform duration-300 translate-x-full" id="wishlist-panel">
+            <div class="p-6 border-b border-clay-100 flex justify-between items-center">
+                <h3 class="font-serif text-2xl font-bold text-clay-900">Your Wishlist</h3>
+                <button onclick="toggleWishlist()" class="text-clay-500 hover:text-clay-900"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="wishlist-items" class="p-6 overflow-y-auto h-[calc(100%-180px)]">
+                <div class="text-center text-clay-400 py-12">
+                    <i class="far fa-heart text-4xl mb-4"></i>
+                    <p>Your wishlist is empty</p>
+                </div>
+            </div>
+            <div class="absolute bottom-0 left-0 right-0 p-6 bg-white border-t border-clay-100">
+                <button onclick="navigateTo('collection'); toggleWishlist()" class="w-full border-2 border-clay-800 text-clay-800 py-4 rounded-lg font-semibold hover:bg-clay-800 hover:text-white transition-all">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Bar -->
+    <div id="compare-bar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-clay-200 shadow-lg z-40 transform translate-y-full transition-transform duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4" id="compare-items">
+                <span class="font-semibold text-clay-900">Compare (<span id="compare-count">0</span>):</span>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="clearCompare()" class="text-clay-500 hover:text-clay-900 text-sm">Clear All</button>
+                <button onclick="showCompareModal()" class="btn-primary text-white px-6 py-2 rounded-full text-sm font-semibold">Compare Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Modal -->
+    <div id="compare-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCompareModal()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-y-auto m-4 p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-serif text-2xl font-bold text-clay-900">Compare Products</h3>
+                <button onclick="closeCompareModal()" class="text-clay-500 hover:text-clay-900"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="compare-content" class="overflow-x-auto"></div>
+        </div>
+    </div>
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <div id="home" class="page active pt-20">
+        
+        <!-- Section 1: Hero -->
+        <section class="relative h-screen flex items-center overflow-hidden">
+            <div class="absolute inset-0 bg-clay-900">
+                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1920&q=80" alt="Pottery studio" class="w-full h-full object-cover opacity-60">
+                <div class="absolute inset-0 bg-gradient-to-r from-clay-900/80 to-transparent"></div>
+            </div>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <div class="max-w-2xl">
+                    <p class="text-terracotta-400 font-medium tracking-widest uppercase mb-4 animate-pulse">Est. 2018 — Portland, Oregon</p>
+                    <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-bold text-white leading-tight mb-6">
+                        Shaped by<br>Hand & Heart
+                    </h1>
+                    <p class="text-clay-100 text-lg md:text-xl mb-10 leading-relaxed max-w-lg">
+                        Each piece tells a story of earth, fire, and patience. Discover functional art that transforms everyday moments into rituals.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="navigateTo('collection')" class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg flex items-center gap-2">
+                            Explore Collection <i class="fas fa-arrow-right"></i>
+                        </button>
+                        <button onclick="document.getElementById('home-section-3').scrollIntoView({behavior:'smooth'})" class="border-2 border-white/30 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-white/10 transition-all">
+                            Watch Our Process
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+                <i class="fas fa-chevron-down text-white/60 text-2xl"></i>
+            </div>
+        </section>
+
+        <!-- Section 2: Philosophy Marquee -->
+        <section class="bg-clay-900 py-6 overflow-hidden">
+            <div class="flex whitespace-nowrap animate-marquee">
+                <span class="text-clay-300 text-sm tracking-[0.3em] uppercase mx-8">Hand-thrown • Wood-fired • Sustainably sourced • One of a kind • Made in Oregon •</span>
+                <span class="text-clay-300 text-sm tracking-[0.3em] uppercase mx-8">Hand-thrown • Wood-fired • Sustainably sourced • One of a kind • Made in Oregon •</span>
+                <span class="text-clay-300 text-sm tracking-[0.3em] uppercase mx-8">Hand-thrown • Wood-fired • Sustainably sourced • One of a kind • Made in Oregon •</span>
+                <span class="text-clay-300 text-sm tracking-[0.3em] uppercase mx-8">Hand-thrown • Wood-fired • Sustainably sourced • One of a kind • Made in Oregon •</span>
+            </div>
+        </section>
+
+        <!-- Section 3: Featured Collection -->
+        <section id="home-section-3" class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Curated Selection</span>
+                    <h2 class="font-serif text-4xl md:text-5xl font-bold text-clay-900 mt-3 mb-4">This Season's Favorites</h2>
+                    <p class="text-clay-600 max-w-2xl mx-auto">Pieces that embody the 2026 trend of organic shapes and natural textures, celebrating the beauty of imperfection.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="card-hover group cursor-pointer" onclick="quickView('Aura Vessel', 89, 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600')">
+                        <div class="image-zoom rounded-2xl overflow-hidden mb-4 bg-clay-50 aspect-[3/4] relative">
+                            <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600" alt="Terracotta vase" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white text-clay-900 px-6 py-3 rounded-full font-semibold">Quick View</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); toggleWishlistItem('Aura Vessel', 89, 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600')" class="absolute top-4 right-4 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-clay-400 hover:text-terracotta-500 transition-colors wishlist-btn">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-serif text-xl font-semibold text-clay-900">Aura Vessel</h3>
+                        <p class="text-clay-500 text-sm mb-2">Hand-thrown terracotta</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-terracotta-500 font-bold text-lg">$89.00</span>
+                            <button onclick="event.stopPropagation(); addToCart('Aura Vessel', 89, 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600')" class="w-10 h-10 rounded-full bg-clay-100 hover:bg-terracotta-500 hover:text-white flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-hover group cursor-pointer" onclick="quickView('Nesting Bowls', 120, 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600')">
+                        <div class="image-zoom rounded-2xl overflow-hidden mb-4 bg-clay-50 aspect-[3/4] relative">
+                            <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600" alt="Ceramic bowls" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white text-clay-900 px-6 py-3 rounded-full font-semibold">Quick View</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); toggleWishlistItem('Nesting Bowls', 120, 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600')" class="absolute top-4 right-4 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-clay-400 hover:text-terracotta-500 transition-colors wishlist-btn">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-serif text-xl font-semibold text-clay-900">Nesting Bowls</h3>
+                        <p class="text-clay-500 text-sm mb-2">Set of 3, sage glaze</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-terracotta-500 font-bold text-lg">$120.00</span>
+                            <button onclick="event.stopPropagation(); addToCart('Nesting Bowls', 120, 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600')" class="w-10 h-10 rounded-full bg-clay-100 hover:bg-terracotta-500 hover:text-white flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-hover group cursor-pointer" onclick="quickView('Morning Ritual Mug', 42, 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600')">
+                        <div class="image-zoom rounded-2xl overflow-hidden mb-4 bg-clay-50 aspect-[3/4] relative">
+                            <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600" alt="Coffee mug" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white text-clay-900 px-6 py-3 rounded-full font-semibold">Quick View</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); toggleWishlistItem('Morning Ritual Mug', 42, 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600')" class="absolute top-4 right-4 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-clay-400 hover:text-terracotta-500 transition-colors wishlist-btn">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-serif text-xl font-semibold text-clay-900">Morning Ritual Mug</h3>
+                        <p class="text-clay-500 text-sm mb-2">Speckled stoneware</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-terracotta-500 font-bold text-lg">$42.00</span>
+                            <button onclick="event.stopPropagation(); addToCart('Morning Ritual Mug', 42, 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600')" class="w-10 h-10 rounded-full bg-clay-100 hover:bg-terracotta-500 hover:text-white flex items-center justify-center transition-all">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-12">
+                    <button onclick="navigateTo('collection')" class="inline-flex items-center gap-2 text-terracotta-500 font-semibold hover:text-terracotta-600 transition-colors border-b-2 border-terracotta-500 pb-1">
+                        View Full Collection <i class="fas fa-arrow-right text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Process Video -->
+        <section class="py-24 bg-clay-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Our Process</span>
+                        <h2 class="font-serif text-4xl md:text-5xl font-bold text-clay-900 mt-3 mb-6">From Earth to Table</h2>
+                        <p class="text-clay-600 mb-6 leading-relaxed">Every piece begins as raw clay from the Willamette Valley. We wedge, throw, trim, and glaze each item by hand in our Portland studio. The wood-fired kiln imparts unique ash glazes that can never be replicated.</p>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-terracotta-100 text-terracotta-500 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                                <span class="text-clay-700">Locally sourced, sustainable clay bodies</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-terracotta-100 text-terracotta-500 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                                <span class="text-clay-700">Non-toxic, food-safe glazes</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-6 h-6 rounded-full bg-terracotta-100 text-terracotta-500 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-check text-xs"></i></div>
+                                <span class="text-clay-700">Wood-fired for 36 hours at 2300°F</span>
+                            </li>
+                        </ul>
+                        <button onclick="navigateTo('studio')" class="btn-primary text-white px-8 py-4 rounded-full font-semibold">
+                            Meet the Makers
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <div class="aspect-video rounded-2xl overflow-hidden shadow-2xl relative group cursor-pointer" onclick="playVideo(this)">
+                            <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=800" alt="Pottery process" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-all">
+                                <div class="w-20 h-20 bg-white/90 rounded-full flex items-center justify-center pl-1 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-play text-terracotta-500 text-2xl"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-terracotta-500 rounded-full opacity-10 -z-10"></div>
+                        <div class="absolute -top-6 -left-6 w-24 h-24 bg-sage-400 rounded-full opacity-10 -z-10"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Testimonials -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Community</span>
+                    <h2 class="font-serif text-4xl md:text-5xl font-bold text-clay-900 mt-3">Loved by Collectors</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-clay-50 p-8 rounded-2xl">
+                        <div class="flex text-terracotta-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-clay-700 mb-6 italic">"The weight and texture of these pieces is unlike anything I've ever owned. You can feel the intention in every curve."</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" alt="Customer" class="w-12 h-12 rounded-full object-cover">
+                            <div>
+                                <p class="font-semibold text-clay-900">Sarah Mitchell</p>
+                                <p class="text-sm text-clay-500">Interior Designer</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-clay-50 p-8 rounded-2xl">
+                        <div class="flex text-terracotta-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-clay-700 mb-6 italic">"I gifted the nesting bowls to my sister for her wedding. She cried. These aren't just dishes—they're heirlooms."</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100" alt="Customer" class="w-12 h-12 rounded-full object-cover">
+                            <div>
+                                <p class="font-semibold text-clay-900">James Chen</p>
+                                <p class="text-sm text-clay-500">Chef & Restaurateur</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-clay-50 p-8 rounded-2xl">
+                        <div class="flex text-terracotta-400 mb-4">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-clay-700 mb-6 italic">"The workshop completely changed how I see everyday objects. Elena is a patient, brilliant teacher."</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100" alt="Customer" class="w-12 h-12 rounded-full object-cover">
+                            <div>
+                                <p class="font-semibold text-clay-900">Maya Rodriguez</p>
+                                <p class="text-sm text-clay-500">Workshop Graduate</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Stats Banner -->
+        <section class="py-20 bg-clay-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div>
+                        <div class="font-serif text-5xl font-bold text-terracotta-400 mb-2" id="stat-1">0</div>
+                        <p class="text-clay-300 text-sm uppercase tracking-wider">Pieces Created</p>
+                    </div>
+                    <div>
+                        <div class="font-serif text-5xl font-bold text-terracotta-400 mb-2" id="stat-2">0</div>
+                        <p class="text-clay-300 text-sm uppercase tracking-wider">Happy Customers</p>
+                    </div>
+                    <div>
+                        <div class="font-serif text-5xl font-bold text-terracotta-400 mb-2" id="stat-3">0</div>
+                        <p class="text-clay-300 text-sm uppercase tracking-wider">Workshops Held</p>
+                    </div>
+                    <div>
+                        <div class="font-serif text-5xl font-bold text-terracotta-400 mb-2" id="stat-4">0</div>
+                        <p class="text-clay-300 text-sm uppercase tracking-wider">Years of Craft</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Workshop CTA -->
+        <section class="py-24 bg-sage-400/10">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-sage-500 font-medium tracking-widest uppercase text-sm">Upcoming Events</span>
+                <h2 class="font-serif text-4xl md:text-6xl font-bold text-clay-900 mt-3 mb-6">Get Your Hands Dirty</h2>
+                <p class="text-clay-600 text-lg mb-10 max-w-2xl mx-auto">Join our intimate workshops and experience the meditative joy of wheel throwing. All skill levels welcome—no experience necessary.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="navigateTo('contact')" class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg">
+                        Book a Workshop
+                    </button>
+                    <button onclick="showToast('Gift cards coming soon!')" class="border-2 border-clay-800 text-clay-800 px-8 py-4 rounded-full font-semibold text-lg hover:bg-clay-800 hover:text-white transition-all">
+                        Gift a Class
+                    </button>
+                </div>
+                <div class="mt-12 flex justify-center gap-8 text-sm text-clay-500">
+                    <span class="flex items-center gap-2"><i class="fas fa-users"></i> Max 6 per class</span>
+                    <span class="flex items-center gap-2"><i class="fas fa-clock"></i> 3 hours</span>
+                    <span class="flex items-center gap-2"><i class="fas fa-wine-glass"></i> Wine included</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Instagram Feed -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-end mb-12">
+                    <div>
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">@terraandkiln</span>
+                        <h2 class="font-serif text-4xl font-bold text-clay-900 mt-2">Studio Life</h2>
+                    </div>
+                    <button onclick="showToast('Opening Instagram...')" class="hidden md:flex items-center gap-2 text-clay-600 hover:text-terracotta-500 transition-colors">
+                        Follow Us <i class="fab fa-instagram text-xl"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    <div class="aspect-square rounded-xl overflow-hidden image-zoom cursor-pointer" onclick="showToast('Opening Instagram post...')">
+                        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400" class="w-full h-full object-cover" alt="Studio">
+                    </div>
+                    <div class="aspect-square rounded-xl overflow-hidden image-zoom cursor-pointer" onclick="showToast('Opening Instagram post...')">
+                        <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=400" class="w-full h-full object-cover" alt="Process">
+                    </div>
+                    <div class="aspect-square rounded-xl overflow-hidden image-zoom cursor-pointer" onclick="showToast('Opening Instagram post...')">
+                        <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=400" class="w-full h-full object-cover" alt="Vase">
+                    </div>
+                    <div class="aspect-square rounded-xl overflow-hidden image-zoom cursor-pointer" onclick="showToast('Opening Instagram post...')">
+                        <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=400" class="w-full h-full object-cover" alt="Bowls">
+                    </div>
+                    <div class="aspect-square rounded-xl overflow-hidden image-zoom cursor-pointer" onclick="showToast('Opening Instagram post...')">
+                        <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400" class="w-full h-full object-cover" alt="Mug">
+                    </div>
+                    <div class="aspect-square rounded-xl overflow-hidden image-zoom cursor-pointer" onclick="showToast('Opening Instagram post...')">
+                        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400" class="w-full h-full object-cover" alt="Kiln">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 9: Newsletter -->
+        <section class="py-24 bg-clay-100">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <i class="fas fa-envelope-open-text text-terracotta-500 text-4xl mb-6"></i>
+                <h2 class="font-serif text-4xl font-bold text-clay-900 mb-4">Join the Kiln Club</h2>
+                <p class="text-clay-600 mb-8">Get early access to new collections, workshop announcements, and 10% off your first order.</p>
+                <form onsubmit="handleSubscribe(event)" class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+                    <input type="email" placeholder="Your email address" required class="flex-1 px-6 py-4 rounded-full border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-white">
+                    <button type="submit" class="btn-primary text-white px-8 py-4 rounded-full font-semibold whitespace-nowrap">
+                        Subscribe
+                    </button>
+                </form>
+                <p class="text-clay-400 text-sm mt-4">No spam. Unsubscribe anytime.</p>
+            </div>
+        </section>
+
+        <!-- Section 10: Footer -->
+        <footer class="bg-clay-900 text-clay-300 py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                    <div>
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-10 h-10 bg-terracotta-500 rounded-full flex items-center justify-center text-white font-serif text-xl font-bold">T</div>
+                            <span class="font-serif text-2xl font-bold text-white">Terra & Kiln</span>
+                        </div>
+                        <p class="text-sm leading-relaxed mb-6">Functional art for everyday rituals. Hand-thrown in Portland, Oregon since 2018.</p>
+                        <div class="flex space-x-4">
+                            <button onclick="showToast('Opening Instagram...')" class="w-10 h-10 rounded-full bg-clay-800 hover:bg-terracotta-500 flex items-center justify-center transition-colors"><i class="fab fa-instagram"></i></button>
+                            <button onclick="showToast('Opening Pinterest...')" class="w-10 h-10 rounded-full bg-clay-800 hover:bg-terracotta-500 flex items-center justify-center transition-colors"><i class="fab fa-pinterest"></i></button>
+                            <button onclick="showToast('Opening Facebook...')" class="w-10 h-10 rounded-full bg-clay-800 hover:bg-terracotta-500 flex items-center justify-center transition-colors"><i class="fab fa-facebook-f"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-semibold mb-4">Shop</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><button onclick="navigateTo('collection')" class="hover:text-terracotta-400 transition-colors">All Pieces</button></li>
+                            <li><button onclick="navigateTo('collection')" class="hover:text-terracotta-400 transition-colors">Vases & Vessels</button></li>
+                            <li><button onclick="navigateTo('collection')" class="hover:text-terracotta-400 transition-colors">Tableware</button></li>
+                            <li><button onclick="navigateTo('collection')" class="hover:text-terracotta-400 transition-colors">Mugs & Cups</button></li>
+                            <li><button onclick="navigateTo('collection')" class="hover:text-terracotta-400 transition-colors">Gift Cards</button></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-semibold mb-4">Studio</h4>
+                        <ul class="space-y-2 text-sm">
+                            <li><button onclick="navigateTo('studio')" class="hover:text-terracotta-400 transition-colors">Our Story</button></li>
+                            <li><button onclick="navigateTo('studio')" class="hover:text-terracotta-400 transition-colors">Process</button></li>
+                            <li><button onclick="navigateTo('studio')" class="hover:text-terracotta-400 transition-colors">Workshops</button></li>
+                            <li><button onclick="navigateTo('studio')" class="hover:text-terracotta-400 transition-colors">Private Events</button></li>
+                            <li><button onclick="navigateTo('contact')" class="hover:text-terracotta-400 transition-colors">Visit Us</button></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white font-semibold mb-4">Contact</h4>
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-start gap-3"><i class="fas fa-map-marker-alt mt-1 text-terracotta-500"></i> 1423 NW Glisan St<br>Portland, OR 97209</li>
+                            <li class="flex items-center gap-3"><i class="fas fa-phone text-terracotta-500"></i> (503) 555-0147</li>
+                            <li class="flex items-center gap-3"><i class="fas fa-envelope text-terracotta-500"></i> hello@terraandkiln.com</li>
+                            <li class="flex items-center gap-3"><i class="fas fa-clock text-terracotta-500"></i> Wed–Sun: 10am–6pm</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-clay-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
+                    <p> Terra & Kiln. All rights reserved.</p>
+                    <div class="flex gap-6 mt-4 md:mt-0">
+                        <button onclick="showToast('Privacy policy coming soon')" class="hover:text-white transition-colors">Privacy</button>
+                        <button onclick="showToast('Terms coming soon')" class="hover:text-white transition-colors">Terms</button>
+                        <button onclick="showToast('Shipping info coming soon')" class="hover:text-white transition-colors">Shipping</button>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== PAGE 2: COLLECTION ==================== -->
+    <div id="collection" class="page pt-20">
+        
+        <!-- Section 1: Collection Hero -->
+        <section class="bg-clay-50 py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">The Collection</span>
+                <h1 class="font-serif text-5xl md:text-7xl font-bold text-clay-900 mt-3 mb-6">Functional Art</h1>
+                <p class="text-clay-600 max-w-2xl mx-auto text-lg">Each piece is hand-thrown, trimmed, and glazed in our Portland studio. No two are exactly alike.</p>
+            </div>
+        </section>
+
+        <!-- Section 2: Filter Bar -->
+        <section class="sticky top-20 bg-white border-b border-clay-100 z-40 py-4">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex gap-2 overflow-x-auto pb-2 md:pb-0">
+                        <button onclick="filterProducts('all')" class="filter-btn active px-6 py-2 rounded-full border border-clay-200 text-sm font-medium transition-all hover:border-terracotta-500 hover:text-terracotta-500 bg-clay-900 text-white" data-filter="all">All</button>
+                        <button onclick="filterProducts('vases')" class="filter-btn px-6 py-2 rounded-full border border-clay-200 text-sm font-medium transition-all hover:border-terracotta-500 hover:text-terracotta-500 text-clay-700" data-filter="vases">Vases</button>
+                        <button onclick="filterProducts('tableware')" class="filter-btn px-6 py-2 rounded-full border border-clay-200 text-sm font-medium transition-all hover:border-terracotta-500 hover:text-terracotta-500 text-clay-700" data-filter="tableware">Tableware</button>
+                        <button onclick="filterProducts('mugs')" class="filter-btn px-6 py-2 rounded-full border border-clay-200 text-sm font-medium transition-all hover:border-terracotta-500 hover:text-terracotta-500 text-clay-700" data-filter="mugs">Mugs</button>
+                        <button onclick="filterProducts('planters')" class="filter-btn px-6 py-2 rounded-full border border-clay-200 text-sm font-medium transition-all hover:border-terracotta-500 hover:text-terracotta-500 text-clay-700" data-filter="planters">Planters</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm text-clay-500" id="product-count">Showing 8 products</span>
+                        <span class="text-clay-300">|</span>
+                        <select onchange="sortProducts(this.value)" class="border border-clay-200 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-terracotta-500 bg-white">
+                            <option value="newest">Newest</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="bestselling">Bestselling</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Product Grid -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="product-grid">
+                    <!-- Products injected via JS -->
+                </div>
+                <div class="text-center mt-16">
+                    <button onclick="loadMoreProducts()" class="border-2 border-clay-800 text-clay-800 px-8 py-4 rounded-full font-semibold hover:bg-clay-800 hover:text-white transition-all">
+                        Load More Pieces
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Custom Orders -->
+        <section class="py-24 bg-clay-900 text-white relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20">
+                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1200" class="w-full h-full object-cover" alt="Background">
+            </div>
+            <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-terracotta-400 font-medium tracking-widest uppercase text-sm">Bespoke</span>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mt-3 mb-6">Commission a Piece</h2>
+                <p class="text-clay-200 text-lg mb-10 max-w-2xl mx-auto">Looking for something specific? We love collaborating on custom wedding registries, restaurant tableware, and special occasion gifts.</p>
+                <button onclick="navigateTo('contact')" class="bg-white text-clay-900 px-8 py-4 rounded-full font-semibold hover:bg-terracotta-500 hover:text-white transition-all">
+                    Start a Conversation
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 5: Material Guide -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Education</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">Clay & Glaze Guide</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center p-8 rounded-2xl bg-clay-50 hover:shadow-lg transition-shadow cursor-pointer" onclick="showToast('Detailed guide coming soon!')">
+                        <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-[#C19A6B] flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-mountain"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-clay-900 mb-3">Stoneware</h3>
+                        <p class="text-clay-600">Durable, non-porous body fired at high temperatures. Microwave and dishwasher safe. Perfect for daily use.</p>
+                        <button class="mt-4 text-terracotta-500 font-semibold text-sm uppercase tracking-wider">Learn More</button>
+                    </div>
+                    <div class="text-center p-8 rounded-2xl bg-clay-50 hover:shadow-lg transition-shadow cursor-pointer" onclick="showToast('Detailed guide coming soon!')">
+                        <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-[#A67C52] flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-clay-900 mb-3">Porcelain</h3>
+                        <p class="text-clay-600">Fine, white, and translucent when held to light. Delicate appearance but surprisingly strong.</p>
+                        <button class="mt-4 text-terracotta-500 font-semibold text-sm uppercase tracking-wider">Learn More</button>
+                    </div>
+                    <div class="text-center p-8 rounded-2xl bg-clay-50 hover:shadow-lg transition-shadow cursor-pointer" onclick="showToast('Detailed guide coming soon!')">
+                        <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-[#8B6239] flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-leaf"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-clay-900 mb-3">Earthenware</h3>
+                        <p class="text-clay-600">Porous, low-fire clay with rich, earthy colors. Requires hand washing. Ideal for decorative pieces.</p>
+                        <button class="mt-4 text-terracotta-500 font-semibold text-sm uppercase tracking-wider">Learn More</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Care Instructions -->
+        <section class="py-24 bg-sage-400/5">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <span class="text-sage-500 font-medium tracking-widest uppercase text-sm">Longevity</span>
+                        <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3 mb-6">Caring for Your Pieces</h2>
+                        <div class="space-y-6">
+                            <div class="flex gap-4">
+                                <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm text-sage-500">
+                                    <i class="fas fa-hand-holding-water"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900 mb-1">Hand Wash Recommended</h4>
+                                    <p class="text-clay-600 text-sm">While most pieces are dishwasher safe, hand washing preserves the integrity of handmade glazes.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm text-sage-500">
+                                    <i class="fas fa-temperature-low"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900 mb-1">Avoid Thermal Shock</h4>
+                                    <p class="text-clay-600 text-sm">Never transfer from freezer to oven. Allow pieces to come to room temperature first.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm text-sage-500">
+                                    <i class="fas fa-sun"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900 mb-1">Mind the Sun</h4>
+                                    <p class="text-clay-600 text-sm">Prolonged direct sunlight can fade certain glaze colors over years. Display thoughtfully.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600" alt="Care" class="rounded-2xl shadow-xl w-full">
+                        <div class="absolute -bottom-6 -left-6 bg-white p-6 rounded-xl shadow-lg max-w-xs">
+                            <p class="font-serif text-lg text-clay-900 italic">"These pieces are meant to be used, not just displayed. The more you use them, the more character they develop."</p>
+                            <p class="text-sm text-clay-500 mt-2">— Elena Voss, Lead Potter</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Gift Registry -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-clay-50 rounded-3xl p-8 md:p-16 flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="max-w-xl">
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Weddings & Celebrations</span>
+                        <h2 class="font-serif text-3xl md:text-4xl font-bold text-clay-900 mt-3 mb-4">Create a Pottery Registry</h2>
+                        <p class="text-clay-600 mb-6">Build a registry of handmade pieces that will last a lifetime. We offer private browsing appointments and gift wrapping.</p>
+                        <button onclick="showToast('Registry system launching soon!')" class="btn-primary text-white px-8 py-4 rounded-full font-semibold">
+                            Start Your Registry
+                        </button>
+                    </div>
+                    <div class="flex -space-x-4">
+                        <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=200" class="w-20 h-20 rounded-full border-4 border-white object-cover" alt="Gift">
+                        <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=200" class="w-20 h-20 rounded-full border-4 border-white object-cover" alt="Gift">
+                        <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=200" class="w-20 h-20 rounded-full border-4 border-white object-cover" alt="Gift">
+                        <div class="w-20 h-20 rounded-full border-4 border-white bg-terracotta-500 flex items-center justify-center text-white font-bold text-xl">+</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Wholesale -->
+        <section class="py-24 bg-clay-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-terracotta-400 font-medium tracking-widest uppercase text-sm">Trade</span>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mt-3 mb-6">Wholesale Inquiries</h2>
+                <p class="text-clay-300 max-w-2xl mx-auto mb-10">We partner with select boutiques, restaurants, and hotels. Apply for a trade account to access wholesale pricing.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="showToast('Trade application coming soon!')" class="bg-white text-clay-900 px-8 py-4 rounded-full font-semibold hover:bg-terracotta-500 hover:text-white transition-all">
+                        Apply for Trade Account
+                    </button>
+                    <button onclick="showToast('Catalog downloading...')" class="border-2 border-white/30 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-all">
+                        Download Lookbook
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 9: Shipping Info -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div class="p-8">
+                        <div class="w-16 h-16 mx-auto mb-6 bg-clay-100 rounded-full flex items-center justify-center text-terracotta-500 text-2xl">
+                            <i class="fas fa-box-open"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900 mb-3">Careful Packaging</h3>
+                        <p class="text-clay-600">Each piece is wrapped in recycled materials and double-boxed. We guarantee safe arrival.</p>
+                    </div>
+                    <div class="p-8">
+                        <div class="w-16 h-16 mx-auto mb-6 bg-clay-100 rounded-full flex items-center justify-center text-terracotta-500 text-2xl">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900 mb-3">Free Shipping Over $150</h3>
+                        <p class="text-clay-600">Standard shipping 5-7 business days. Express available at checkout.</p>
+                    </div>
+                    <div class="p-8">
+                        <div class="w-16 h-16 mx-auto mb-6 bg-clay-100 rounded-full flex items-center justify-center text-terracotta-500 text-2xl">
+                            <i class="fas fa-undo"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900 mb-3">30-Day Returns</h3>
+                        <p class="text-clay-600">Not perfect? Return within 30 days for a full refund. No questions asked.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 10: Collection Footer -->
+        <footer class="bg-clay-50 py-12 border-t border-clay-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <p class="text-clay-500 mb-4">Questions about a piece? We're here to help.</p>
+                <button onclick="navigateTo('contact')" class="text-terracotta-500 font-semibold hover:text-terracotta-600 transition-colors">
+                    Contact Our Team <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== PAGE 3: STUDIO ==================== -->
+    <div id="studio" class="page pt-20">
+        
+        <!-- Section 1: Studio Hero -->
+        <section class="relative h-[70vh] flex items-center overflow-hidden">
+            <div class="absolute inset-0">
+                <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=1920" alt="Studio" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-clay-900/60"></div>
+            </div>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+                <span class="text-terracotta-400 font-medium tracking-widest uppercase text-sm mb-4 block">Our Space</span>
+                <h1 class="font-serif text-5xl md:text-7xl font-bold text-white leading-tight max-w-3xl">
+                    Where Clay Becomes Memory
+                </h1>
+            </div>
+        </section>
+
+        <!-- Section 2: Our Story -->
+        <section class="py-24 bg-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Since 2018</span>
+                        <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3 mb-6">Our Story</h2>
+                        <div class="space-y-4 text-clay-600 leading-relaxed">
+                            <p>Terra & Kiln began in a converted garage in Southeast Portland. Elena Voss, a former architect, found solace in clay after burning out from corporate life. What started as a meditative practice quickly became a calling.</p>
+                            <p>By 2019, the garage was too small. We moved to our current studio on Glisan Street—a sunlit 2,000 sq ft space with room for six wheels, two kilns, and a small retail gallery.</p>
+                            <p>Today, our team of four potters creates over 2,000 pieces annually, each one bearing the slight irregularities that mark it as truly handmade.</p>
+                        </div>
+                        <div class="mt-8 flex items-center gap-4">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100" class="w-16 h-16 rounded-full object-cover" alt="Elena">
+                            <div>
+                                <p class="font-serif text-xl font-bold text-clay-900">Elena Voss</p>
+                                <p class="text-clay-500">Founder & Lead Potter</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400" class="rounded-2xl w-full h-64 object-cover" alt="Studio">
+                        <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=400" class="rounded-2xl w-full h-64 object-cover mt-8" alt="Process">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Team -->
+        <section class="py-24 bg-clay-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">The Makers</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">Meet the Team</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="text-center group">
+                        <div class="relative mb-6 overflow-hidden rounded-2xl">
+                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400" class="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-500" alt="Elena">
+                            <div class="absolute inset-0 bg-gradient-to-t from-clay-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
+                                <div class="flex gap-3">
+                                    <button onclick="showToast('Opening profile...')" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-clay-900 hover:bg-terracotta-500 hover:text-white transition-colors"><i class="fab fa-instagram"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900">Elena Voss</h3>
+                        <p class="text-terracotta-500 text-sm mb-2">Founder & Lead Potter</p>
+                        <p class="text-clay-600 text-sm">Former architect. Obsessed with perfect rims.</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="relative mb-6 overflow-hidden rounded-2xl">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400" class="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-500" alt="Marcus">
+                            <div class="absolute inset-0 bg-gradient-to-t from-clay-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
+                                <div class="flex gap-3">
+                                    <button onclick="showToast('Opening profile...')" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-clay-900 hover:bg-terracotta-500 hover:text-white transition-colors"><i class="fab fa-instagram"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900">Marcus Chen</h3>
+                        <p class="text-terracotta-500 text-sm mb-2">Production Potter</p>
+                        <p class="text-clay-600 text-sm">Can throw 50 mugs in a day. Loves glazes.</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="relative mb-6 overflow-hidden rounded-2xl">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400" class="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-500" alt="Sofia">
+                            <div class="absolute inset-0 bg-gradient-to-t from-clay-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
+                                <div class="flex gap-3">
+                                    <button onclick="showToast('Opening profile...')" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-clay-900 hover:bg-terracotta-500 hover:text-white transition-colors"><i class="fab fa-instagram"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900">Sofia Reyes</h3>
+                        <p class="text-terracotta-500 text-sm mb-2">Glaze Specialist</p>
+                        <p class="text-clay-600 text-sm">Chemistry nerd. Creates our signature colors.</p>
+                    </div>
+                    <div class="text-center group">
+                        <div class="relative mb-6 overflow-hidden rounded-2xl">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400" class="w-full aspect-[3/4] object-cover group-hover:scale-105 transition-transform duration-500" alt="James">
+                            <div class="absolute inset-0 bg-gradient-to-t from-clay-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-6">
+                                <div class="flex gap-3">
+                                    <button onclick="showToast('Opening profile...')" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-clay-900 hover:bg-terracotta-500 hover:text-white transition-colors"><i class="fab fa-instagram"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-clay-900">James Park</h3>
+                        <p class="text-terracotta-500 text-sm mb-2">Studio Manager</p>
+                        <p class="text-clay-600 text-sm">Keeps the kiln firing and the coffee flowing.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Process Timeline -->
+        <section class="py-24 bg-white">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">The Journey</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">From Clay to Kiln</h2>
+                </div>
+                <div class="relative">
+                    <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 bg-clay-200"></div>
+                    <div class="space-y-16">
+                        <div class="relative flex items-center justify-between">
+                            <div class="w-5/12 text-right pr-8">
+                                <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Wedging</h3>
+                                <p class="text-clay-600">We knead the clay to remove air bubbles and create a uniform consistency. This prevents cracking during firing.</p>
+                            </div>
+                            <div class="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-terracotta-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold z-10">1</div>
+                            <div class="w-5/12 pl-8">
+                                <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=400" class="rounded-xl shadow-lg" alt="Wedging">
+                            </div>
+                        </div>
+                        <div class="relative flex items-center justify-between">
+                            <div class="w-5/12 pr-8">
+                                <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=400" class="rounded-xl shadow-lg" alt="Throwing">
+                            </div>
+                            <div class="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-terracotta-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold z-10">2</div>
+                            <div class="w-5/12 text-left pl-8">
+                                <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Throwing</h3>
+                                <p class="text-clay-600">Centering the clay on the wheel, we pull and shape it into form. This is where muscle memory meets artistry.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-center justify-between">
+                            <div class="w-5/12 text-right pr-8">
+                                <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Trimming & Drying</h3>
+                                <p class="text-clay-600">Once leather-hard, we trim the foot and refine the shape. Then pieces dry for 3-5 days until bone dry.</p>
+                            </div>
+                            <div class="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-terracotta-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold z-10">3</div>
+                            <div class="w-5/12 pl-8">
+                                <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=400" class="rounded-xl shadow-lg" alt="Trimming">
+                            </div>
+                        </div>
+                        <div class="relative flex items-center justify-between">
+                            <div class="w-5/12 pr-8">
+                                <img src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=400" class="rounded-xl shadow-lg" alt="Glazing">
+                            </div>
+                            <div class="absolute left-1/2 transform -translate-x-1/2 w-12 h-12 bg-terracotta-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white font-bold z-10">4</div>
+                            <div class="w-5/12 text-left pl-8">
+                                <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Bisque & Glaze</h3>
+                                <p class="text-clay-600">First firing to 1830°F hardens the clay. Then we dip, pour, or brush on our signature glazes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Kiln & Firing -->
+        <section class="py-24 bg-clay-900 text-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div class="order-2 md:order-1">
+                        <img src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=800" class="rounded-2xl shadow-2xl" alt="Kiln">
+                    </div>
+                    <div class="order-1 md:order-2">
+                        <span class="text-terracotta-400 font-medium tracking-widest uppercase text-sm">The Fire</span>
+                        <h2 class="font-serif text-4xl md:text-5xl font-bold mt-3 mb-6">Wood-Fired Magic</h2>
+                        <p class="text-clay-300 text-lg mb-6 leading-relaxed">Our anagama kiln is fueled entirely by local oak and apple wood. Over 36 hours, flames lick the pots, depositing natural ash that melts into unique, unpredictable glazes.</p>
+                        <p class="text-clay-300 mb-8 leading-relaxed">No two wood-fired pieces are ever the same. The flame path, ash accumulation, and temperature variations create surfaces that cannot be replicated in gas or electric kilns.</p>
+                        <div class="grid grid-cols-3 gap-6 text-center">
+                            <div class="bg-clay-800 rounded-xl p-4">
+                                <div class="text-3xl font-bold text-terracotta-400 mb-1">36</div>
+                                <div class="text-xs uppercase tracking-wider text-clay-400">Hours</div>
+                            </div>
+                            <div class="bg-clay-800 rounded-xl p-4">
+                                <div class="text-3xl font-bold text-terracotta-400 mb-1">2300</div>
+                                <div class="text-xs uppercase tracking-wider text-clay-400">Degrees F</div>
+                            </div>
+                            <div class="bg-clay-800 rounded-xl p-4">
+                                <div class="text-3xl font-bold text-terracotta-400 mb-1">100+</div>
+                                <div class="text-xs uppercase tracking-wider text-clay-400">Pieces</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Workshops -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Learn</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">Workshop Schedule</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="border border-clay-200 rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-terracotta-100 text-terracotta-600 px-3 py-1 rounded-full text-xs font-semibold">Beginner</span>
+                            <span class="text-clay-400 text-sm">$85</span>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Intro to Wheel</h3>
+                        <p class="text-clay-600 text-sm mb-6">Learn centering, opening, and pulling. Make 2-3 small pieces.</p>
+                        <div class="space-y-2 text-sm text-clay-500 mb-6">
+                            <div class="flex items-center gap-2"><i class="far fa-clock w-4"></i> 3 hours</div>
+                            <div class="flex items-center gap-2"><i class="far fa-calendar w-4"></i> Every Saturday</div>
+                            <div class="flex items-center gap-2"><i class="fas fa-users w-4"></i> 6 spots</div>
+                        </div>
+                        <button onclick="bookWorkshop('Intro to Wheel')" class="w-full border-2 border-clay-800 text-clay-800 py-3 rounded-full font-semibold hover:bg-clay-800 hover:text-white transition-all">
+                            Book Now
+                        </button>
+                    </div>
+                    <div class="border border-clay-200 rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-sage-100 text-sage-600 px-3 py-1 rounded-full text-xs font-semibold">Intermediate</span>
+                            <span class="text-clay-400 text-sm">$120</span>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Larger Forms</h3>
+                        <p class="text-clay-600 text-sm mb-6">Throw bigger, learn collaring, and create vases and pitchers.</p>
+                        <div class="space-y-2 text-sm text-clay-500 mb-6">
+                            <div class="flex items-center gap-2"><i class="far fa-clock w-4"></i> 4 hours</div>
+                            <div class="flex items-center gap-2"><i class="far fa-calendar w-4"></i> Sundays</div>
+                            <div class="flex items-center gap-2"><i class="fas fa-users w-4"></i> 4 spots</div>
+                        </div>
+                        <button onclick="bookWorkshop('Larger Forms')" class="w-full border-2 border-clay-800 text-clay-800 py-3 rounded-full font-semibold hover:bg-clay-800 hover:text-white transition-all">
+                            Book Now
+                        </button>
+                    </div>
+                    <div class="border border-clay-200 rounded-2xl p-8 hover:shadow-xl transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-clay-200 text-clay-700 px-3 py-1 rounded-full text-xs font-semibold">Advanced</span>
+                            <span class="text-clay-400 text-sm">$200</span>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-clay-900 mb-2">Glaze Chemistry</h3>
+                        <p class="text-clay-600 text-sm mb-6">Mix your own glazes. Understand cones, oxides, and surfaces.</p>
+                        <div class="space-y-2 text-sm text-clay-500 mb-6">
+                            <div class="flex items-center gap-2"><i class="far fa-clock w-4"></i> Full Day</div>
+                            <div class="flex items-center gap-2"><i class="far fa-calendar w-4"></i> Monthly</div>
+                            <div class="flex items-center gap-2"><i class="fas fa-users w-4"></i> 3 spots</div>
+                        </div>
+                        <button onclick="bookWorkshop('Glaze Chemistry')" class="w-full border-2 border-clay-800 text-clay-800 py-3 rounded-full font-semibold hover:bg-clay-800 hover:text-white transition-all">
+                            Book Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 7: Studio Tour Video -->
+        <section class="py-24 bg-clay-50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mb-4">Take a Virtual Tour</h2>
+                    <p class="text-clay-600">See where the magic happens.</p>
+                </div>
+                <div class="aspect-video bg-clay-900 rounded-2xl overflow-hidden relative group cursor-pointer" onclick="playVideo(this)">
+                    <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=1200" class="w-full h-full object-cover opacity-80" alt="Tour">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-24 h-24 bg-white/90 rounded-full flex items-center justify-center pl-2 group-hover:scale-110 transition-transform shadow-2xl">
+                            <i class="fas fa-play text-terracotta-500 text-3xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Press -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Recognition</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">As Seen In</h2>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8 items-center opacity-60">
+                    <div class="text-center font-serif text-2xl font-bold text-clay-800">Dwell</div>
+                    <div class="text-center font-serif text-2xl font-bold text-clay-800">Architectural Digest</div>
+                    <div class="text-center font-serif text-2xl font-bold text-clay-800">Bon Appétit</div>
+                    <div class="text-center font-serif text-2xl font-bold text-clay-800">Sunset</div>
+                </div>
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-clay-50 p-8 rounded-2xl">
+                        <i class="fas fa-quote-left text-terracotta-300 text-3xl mb-4"></i>
+                        <p class="text-clay-700 italic mb-4 text-lg">"Terra & Kiln is redefining what it means to bring artisan craft into the modern home. Their pieces feel both ancient and utterly contemporary."</p>
+                        <p class="font-semibold text-clay-900">— Dwell Magazine</p>
+                    </div>
+                    <div class="bg-clay-50 p-8 rounded-2xl">
+                        <i class="fas fa-quote-left text-terracotta-300 text-3xl mb-4"></i>
+                        <p class="text-clay-700 italic mb-4 text-lg">"The best ceramics studio in the Pacific Northwest. Period."</p>
+                        <p class="font-semibold text-clay-900">— Portland Monthly</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 9: Sustainability -->
+        <section class="py-24 bg-sage-400/10">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="w-20 h-20 mx-auto mb-8 bg-sage-400 rounded-full flex items-center justify-center text-white text-3xl">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <span class="text-sage-500 font-medium tracking-widest uppercase text-sm">Our Promise</span>
+                <h2 class="font-serif text-4xl md:text-5xl font-bold text-clay-900 mt-3 mb-6">Sustainably Made</h2>
+                <p class="text-clay-600 text-lg mb-12 max-w-3xl mx-auto">We believe beautiful objects shouldn't cost the earth. Our studio operates on 100% renewable energy, and all our clay is sourced within 200 miles.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <i class="fas fa-recycle text-sage-500 text-2xl mb-4"></i>
+                        <h4 class="font-bold text-clay-900 mb-2">Zero Waste Studio</h4>
+                        <p class="text-clay-600 text-sm">All clay scraps are reclaimed and reused. Nothing goes to landfill.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <i class="fas fa-solar-panel text-sage-500 text-2xl mb-4"></i>
+                        <h4 class="font-bold text-clay-900 mb-2">Solar Powered</h4>
+                        <p class="text-clay-600 text-sm">Our roof is covered in panels that power wheels, kilns, and lights.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <i class="fas fa-box text-sage-500 text-2xl mb-4"></i>
+                        <h4 class="font-bold text-clay-900 mb-2">Plastic-Free Shipping</h4>
+                        <p class="text-clay-600 text-sm">We use recycled cardboard, paper tape, and cornstarch packing peanuts.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 10: Studio CTA -->
+        <section class="py-24 bg-clay-900 text-white text-center">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="font-serif text-4xl md:text-5xl font-bold mb-6">Visit the Studio</h2>
+                <p class="text-clay-300 text-lg mb-10">We're open Wednesday through Sunday. Come watch us work, browse the gallery, or sign up for a workshop.</p>
+                <button onclick="navigateTo('contact')" class="btn-primary text-white px-10 py-4 rounded-full font-semibold text-lg">
+                    Plan Your Visit
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== PAGE 4: CONTACT/VISIT US ==================== -->
+    <div id="contact" class="page pt-20">
+        
+        <!-- Section 1: Contact Hero -->
+        <section class="bg-clay-50 py-24">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                    <div>
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Get in Touch</span>
+                        <h1 class="font-serif text-5xl md:text-6xl font-bold text-clay-900 mt-3 mb-6">We'd Love to Hear From You</h1>
+                        <p class="text-clay-600 text-lg mb-8">Whether you're looking for a custom piece, want to book a workshop, or just want to say hello—drop us a line.</p>
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta-500 shadow-sm flex-shrink-0">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900">Studio Address</h4>
+                                    <p class="text-clay-600">1423 NW Glisan Street<br>Portland, OR 97209</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta-500 shadow-sm flex-shrink-0">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900">Hours</h4>
+                                    <p class="text-clay-600">Wed – Sun: 10am – 6pm<br>Mon – Tue: Closed (Kiln firing days)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta-500 shadow-sm flex-shrink-0">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900">Email</h4>
+                                    <p class="text-clay-600">hello@terraandkiln.com</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta-500 shadow-sm flex-shrink-0">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-clay-900">Phone</h4>
+                                    <p class="text-clay-600">(503) 555-0147</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+                        <form onsubmit="handleContactSubmit(event)" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-clay-700 mb-2">First Name</label>
+                                    <input type="text" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-clay-700 mb-2">Last Name</label>
+                                    <input type="text" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Email</label>
+                                <input type="email" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Subject</label>
+                                <select class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                                    <option>General Inquiry</option>
+                                    <option>Custom Order</option>
+                                    <option>Workshop Booking</option>
+                                    <option>Wholesale</option>
+                                    <option>Press</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Message</label>
+                                <textarea rows="4" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50 resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full btn-primary text-white py-4 rounded-lg font-semibold flex items-center justify-center gap-2">
+                                <span>Send Message</span>
+                                <div class="loader" id="contact-loader"></div>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Map -->
+        <section class="h-96 bg-clay-200 relative">
+            <div class="absolute inset-0 flex items-center justify-center bg-clay-100">
+                <div class="text-center">
+                    <i class="fas fa-map-marked-alt text-terracotta-500 text-5xl mb-4"></i>
+                    <p class="text-clay-700 font-semibold">Interactive Map</p>
+                    <p class="text-clay-500 text-sm">1423 NW Glisan St, Portland, OR</p>
+                    <button onclick="showToast('Opening Google Maps...')" class="mt-4 text-terracotta-500 font-semibold hover:underline">Get Directions</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: FAQ -->
+        <section class="py-24 bg-white">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Help</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">Frequently Asked</h2>
+                </div>
+                <div class="space-y-4" id="faq-container">
+                    <div class="border border-clay-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-clay-50 transition-colors">
+                            <span class="font-semibold text-clay-900">Do you ship internationally?</span>
+                            <i class="fas fa-chevron-down text-clay-400 transition-transform"></i>
+                        </button>
+                        <div class="hidden px-6 pb-4 text-clay-600">
+                            Yes! We ship to Canada, the UK, EU, Australia, and Japan. International shipping rates are calculated at checkout. Please note that customs fees may apply.
+                        </div>
+                    </div>
+                    <div class="border border-clay-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-clay-50 transition-colors">
+                            <span class="font-semibold text-clay-900">How long does a custom order take?</span>
+                            <i class="fas fa-chevron-down text-clay-400 transition-transform"></i>
+                        </button>
+                        <div class="hidden px-6 pb-4 text-clay-600">
+                            Custom orders typically take 6-8 weeks from design approval to delivery. This accounts for drying time, two firings, and shipping. Rush orders may be possible for an additional fee.
+                        </div>
+                    </div>
+                    <div class="border border-clay-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-clay-50 transition-colors">
+                            <span class="font-semibold text-clay-900">Are your pieces dishwasher safe?</span>
+                            <i class="fas fa-chevron-down text-clay-400 transition-transform"></i>
+                        </button>
+                        <div class="hidden px-6 pb-4 text-clay-600">
+                            Most stoneware and porcelain pieces are dishwasher safe. However, we recommend hand washing to preserve the longevity of handmade glazes. Earthenware should always be hand washed.
+                        </div>
+                    </div>
+                    <div class="border border-clay-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-clay-50 transition-colors">
+                            <span class="font-semibold text-clay-900">Can I visit without a workshop booking?</span>
+                            <i class="fas fa-chevron-down text-clay-400 transition-transform"></i>
+                        </button>
+                        <div class="hidden px-6 pb-4 text-clay-600">
+                            Absolutely! Our gallery is open to the public Wednesday through Sunday, 10am to 6pm. You can watch our potters work, browse available pieces, and ask questions. No appointment needed.
+                        </div>
+                    </div>
+                    <div class="border border-clay-200 rounded-xl overflow-hidden">
+                        <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-clay-50 transition-colors">
+                            <span class="font-semibold text-clay-900">Do you offer gift wrapping?</span>
+                            <i class="fas fa-chevron-down text-clay-400 transition-transform"></i>
+                        </button>
+                        <div class="hidden px-6 pb-4 text-clay-600">
+                            Yes, complimentary gift wrapping is available for all orders. We use recycled kraft paper, hemp twine, and dried flowers. You can add a handwritten note at checkout.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Workshop Booking Form -->
+        <section class="py-24 bg-clay-50">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white rounded-2xl shadow-xl p-8 md:p-12">
+                    <div class="text-center mb-10">
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Reservations</span>
+                        <h2 class="font-serif text-3xl md:text-4xl font-bold text-clay-900 mt-3">Book a Workshop</h2>
+                    </div>
+                    <form onsubmit="handleWorkshopSubmit(event)" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Select Workshop</label>
+                                <select id="workshop-select" class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                                    <option>Intro to Wheel - $85</option>
+                                    <option>Larger Forms - $120</option>
+                                    <option>Glaze Chemistry - $200</option>
+                                    <option>Private Group (4+ people)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Preferred Date</label>
+                                <input type="date" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Name</label>
+                                <input type="text" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-clay-700 mb-2">Email</label>
+                                <input type="email" required class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-clay-700 mb-2">Number of Participants</label>
+                            <div class="flex items-center gap-4">
+                                <button type="button" onclick="adjustParticipants(-1)" class="quantity-btn rounded-lg">-</button>
+                                <span id="participant-count" class="font-bold text-xl w-8 text-center">1</span>
+                                <button type="button" onclick="adjustParticipants(1)" class="quantity-btn rounded-lg">+</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-clay-700 mb-2">Special Requests</label>
+                            <textarea rows="3" class="w-full px-4 py-3 rounded-lg border border-clay-200 focus:outline-none focus:border-terracotta-500 bg-clay-50 resize-none" placeholder="Dietary restrictions, accessibility needs, etc."></textarea>
+                        </div>
+                        <button type="submit" class="w-full btn-primary text-white py-4 rounded-lg font-semibold flex items-center justify-center gap-2">
+                            <span>Request Booking</span>
+                            <div class="loader" id="workshop-loader"></div>
+                        </button>
+                        <p class="text-center text-sm text-clay-500">We'll confirm your booking within 24 hours. Payment due upon confirmation.</p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Private Events -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                    <div class="order-2 md:order-1">
+                        <img src="https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=600" class="rounded-2xl shadow-xl w-full" alt="Event">
+                    </div>
+                    <div class="order-1 md:order-2">
+                        <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Gatherings</span>
+                        <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3 mb-6">Private Events</h2>
+                        <p class="text-clay-600 mb-6 leading-relaxed">Host your next birthday, corporate team-building event, or bachelorette party at our studio. We provide instruction, materials, and a memorable experience.</p>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-3 text-clay-700">
+                                <i class="fas fa-check-circle text-terracotta-500"></i> Groups of 4-12 people
+                            </li>
+                            <li class="flex items-center gap-3 text-clay-700">
+                                <i class="fas fa-check-circle text-terracotta-500"></i> BYOB welcome
+                            </li>
+                            <li class="flex items-center gap-3 text-clay-700">
+                                <i class="fas fa-check-circle text-terracotta-500"></i> All pieces fired and ready in 3 weeks
+                            </li>
+                            <li class="flex items-center gap-3 text-clay-700">
+                                <i class="fas fa-check-circle text-terracotta-500"></i> Customizable duration (2-4 hours)
+                            </li>
+                        </ul>
+                        <button onclick="showToast('Event inquiry form coming soon!')" class="btn-primary text-white px-8 py-4 rounded-full font-semibold">
+                            Plan Your Event
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Gift Cards -->
+        <section class="py-24 bg-terracotta-500/5">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Gifting</span>
+                <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3 mb-6">Give the Gift of Creation</h2>
+                <p class="text-clay-600 text-lg mb-10 max-w-2xl mx-auto">Not sure which workshop to choose? Gift cards are available in any amount and never expire.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto mb-10">
+                    <button onclick="addToCart('Gift Card $50', 50, 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=400'); showToast('$50 gift card added!')" class="bg-white border-2 border-clay-200 rounded-xl p-6 hover:border-terracotta-500 hover:shadow-lg transition-all">
+                        <div class="font-serif text-3xl font-bold text-clay-900 mb-2">$50</div>
+                        <div class="text-sm text-clay-500">Toward any piece</div>
+                    </button>
+                    <button onclick="addToCart('Gift Card $100', 100, 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=400'); showToast('$100 gift card added!')" class="bg-white border-2 border-clay-200 rounded-xl p-6 hover:border-terracotta-500 hover:shadow-lg transition-all">
+                        <div class="font-serif text-3xl font-bold text-clay-900 mb-2">$100</div>
+                        <div class="text-sm text-clay-500">Workshop credit</div>
+                    </button>
+                    <button onclick="addToCart('Gift Card $250', 250, 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400'); showToast('$250 gift card added!')" class="bg-white border-2 border-clay-200 rounded-xl p-6 hover:border-terracotta-500 hover:shadow-lg transition-all">
+                        <div class="font-serif text-3xl font-bold text-clay-900 mb-2">$250</div>
+                        <div class="text-sm text-clay-500">Full experience</div>
+                    </button>
+                </div>
+                <button onclick="showToast('Custom amount option coming soon!')" class="text-terracotta-500 font-semibold hover:underline">
+                    Need a custom amount?
+                </button>
+            </div>
+        </section>
+
+        <!-- Section 7: Careers -->
+        <section class="py-24 bg-white">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-sm">Join Us</span>
+                    <h2 class="font-serif text-4xl font-bold text-clay-900 mt-3">Studio Opportunities</h2>
+                </div>
+                <div class="space-y-6">
+                    <div class="border border-clay-200 rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition-shadow">
+                        <div>
+                            <h3 class="font-serif text-xl font-bold text-clay-900">Studio Assistant</h3>
+                            <p class="text-clay-500 text-sm mt-1">Part-time • Portland, OR</p>
+                            <p class="text-clay-600 text-sm mt-2">Help with clay prep, kiln loading, and studio maintenance. No experience required, but pottery knowledge is a plus.</p>
+                        </div>
+                        <button onclick="showToast('Application link coming soon!')" class="border-2 border-clay-800 text-clay-800 px-6 py-2 rounded-full font-semibold text-sm hover:bg-clay-800 hover:text-white transition-all whitespace-nowrap">
+                            Apply Now
+                        </button>
+                    </div>
+                    <div class="border border-clay-200 rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:shadow-md transition-shadow">
+                        <div>
+                            <h3 class="font-serif text-xl font-bold text-clay-900">Workshop Instructor</h3>
+                            <p class="text-clay-500 text-sm mt-1">Contract • Portland, OR</p>
+                            <p class="text-clay-600 text-sm mt-2">Teach beginner and intermediate wheel classes. Must have 2+ years teaching experience.</p>
+                        </div>
+                        <button onclick="showToast('Application link coming soon!')" class="border-2 border-clay-800 text-clay-800 px-6 py-2 rounded-full font-semibold text-sm hover:bg-clay-800 hover:text-white transition-all whitespace-nowrap">
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 8: Accessibility -->
+        <section class="py-24 bg-clay-50">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <i class="fas fa-universal-access text-terracotta-500 text-5xl mb-6"></i>
+                <h2 class="font-serif text-3xl font-bold text-clay-900 mb-4">Accessibility</h2>
+                <p class="text-clay-600 mb-8">Our studio is committed to being accessible to all. We have wheelchair-accessible wheels, adjustable-height tables, and welcome assistants.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                    <div class="bg-white p-6 rounded-xl">
+                        <i class="fas fa-wheelchair text-terracotta-500 text-2xl mb-3"></i>
+                        <h4 class="font-bold text-clay-900 mb-2">Wheelchair Accessible</h4>
+                        <p class="text-clay-600 text-sm">Ramps, wide doorways, and adapted wheels available.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl">
+                        <i class="fas fa-deaf text-terracotta-500 text-2xl mb-3"></i>
+                        <h4 class="font-bold text-clay-900 mb-2">ASL Interpretation</h4>
+                        <p class="text-clay-600 text-sm">Available upon request with 48 hours notice.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl">
+                        <i class="fas fa-eye text-terracotta-500 text-2xl mb-3"></i>
+                        <h4 class="font-bold text-clay-900 mb-2">Sensory-Friendly</h4>
+                        <p class="text-clay-600 text-sm">Quiet hours available. Dimmed lights, reduced noise.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 9: Newsletter (Contact Page) -->
+        <section class="py-24 bg-clay-900 text-white">
+            <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="font-serif text-3xl font-bold mb-4">Stay in the Loop</h2>
+                <p class="text-clay-300 mb-8">Workshop announcements, new collection drops, and studio events—delivered to your inbox.</p>
+                <form onsubmit="handleSubscribe(event)" class="flex flex-col sm:flex-row gap-4">
+                    <input type="email" placeholder="Your email" required class="flex-1 px-6 py-4 rounded-full bg-white/10 border border-white/20 text-white placeholder-clay-300 focus:outline-none focus:border-terracotta-500">
+                    <button type="submit" class="bg-white text-clay-900 px-8 py-4 rounded-full font-semibold hover:bg-terracotta-500 hover:text-white transition-all">
+                        Subscribe
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Section 10: Final Footer -->
+        <footer class="bg-clay-950 text-clay-400 py-12 border-t border-clay-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-terracotta-500 rounded-full flex items-center justify-center text-white font-serif font-bold text-sm">T</div>
+                    <span class="font-serif text-xl font-bold text-white">Terra & Kiln</span>
+                </div>
+                <div class="flex gap-8 text-sm">
+                    <button onclick="showToast('Privacy policy coming soon')" class="hover:text-white transition-colors">Privacy</button>
+                    <button onclick="showToast('Terms coming soon')" class="hover:text-white transition-colors">Terms</button>
+                    <button onclick="showToast('Accessibility statement coming soon')" class="hover:text-white transition-colors">Accessibility</button>
+                </div>
+                <p class="text-sm"> Terra & Kiln. Made with <i class="fas fa-heart text-terracotta-500"></i> in Portland.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quick-view-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeQuickView()"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto m-4">
+            <button onclick="closeQuickView()" class="absolute top-4 right-4 w-10 h-10 bg-clay-100 rounded-full flex items-center justify-center hover:bg-terracotta-500 hover:text-white transition-colors z-10">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2" id="quick-view-content">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Message</div>
+
+    <script>
+        // State
+        let cart = [];
+        let wishlist = [];
+        let compareList = [];
+        let currentPage = 'home';
+        let participants = 1;
+
+        // Products data
+        const products = [
+            { id: 1, name: 'Aura Vessel', price: 89, category: 'vases', image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600', desc: 'Hand-thrown terracotta with raw clay exterior.', material: 'Stoneware', dimensions: '8" × 6"', weight: '1.2 lbs' },
+            { id: 2, name: 'Nesting Bowls', price: 120, category: 'tableware', image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?w=600', desc: 'Set of 3, sage glaze. Perfect for prep or serving.', material: 'Stoneware', dimensions: '6", 8", 10"', weight: '2.5 lbs' },
+            { id: 3, name: 'Morning Ritual Mug', price: 42, category: 'mugs', image: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600', desc: 'Speckled stoneware, comfortable handle.', material: 'Stoneware', dimensions: '4" × 3.5"', weight: '0.8 lbs' },
+            { id: 4, name: 'Cascading Planter', price: 68, category: 'planters', image: 'https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=600', desc: 'Drainage hole included. Ideal for trailing plants.', material: 'Earthenware', dimensions: '7" × 7"', weight: '1.5 lbs' },
+            { id: 5, name: 'Dinner Plate Set', price: 180, category: 'tableware', image: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600', desc: 'Set of 4, cream matte glaze.', material: 'Porcelain', dimensions: '10.5" diameter', weight: '3.2 lbs' },
+            { id: 6, name: 'Tea Ceremony Bowl', price: 55, category: 'tableware', image: 'https://images.unsplash.com/photo-1493106641515-6b5631de4bb9?w=600', desc: 'Matcha bowl with footed base.', material: 'Stoneware', dimensions: '4.5" × 3"', weight: '0.6 lbs' },
+            { id: 7, name: 'Studio Pitcher', price: 95, category: 'tableware', image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=600', desc: '1.5L capacity, ergonomic handle.', material: 'Stoneware', dimensions: '9" × 6"', weight: '1.8 lbs' },
+            { id: 8, name: 'Espresso Set', price: 75, category: 'mugs', image: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600', desc: 'Two cups and saucers, cobalt accent.', material: 'Porcelain', dimensions: '2.5" × 2"', weight: '0.9 lbs' }
+        ];
+
+        // Navigation
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll(`[data-page="${pageId}"]`).forEach(l => l.classList.add('active'));
+            window.scrollTo(0, 0);
+            currentPage = pageId;
+            
+            if (pageId === 'collection') renderProducts('all');
+            if (pageId === 'home') animateStats();
+        }
+
+        // Mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('open');
+            document.querySelector('.hamburger').classList.toggle('active');
+        }
+
+        // Search
+        function toggleSearch() {
+            const dropdown = document.getElementById('search-dropdown');
+            dropdown.classList.toggle('open');
+            if (dropdown.classList.contains('open')) {
+                setTimeout(() => document.getElementById('search-input').focus(), 100);
+            }
+        }
+
+        function handleSearch(query) {
+            const results = document.getElementById('search-results');
+            if (!query) {
+                results.innerHTML = '';
+                return;
+            }
+            const filtered = products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()) || p.category.includes(query.toLowerCase()));
+            if (filtered.length === 0) {
+                results.innerHTML = '<p class="text-clay-500 text-center py-4">No products found</p>';
+                return;
+            }
+            results.innerHTML = filtered.map(p => `
+                <div class="flex items-center gap-4 p-3 hover:bg-clay-50 rounded-lg cursor-pointer" onclick="quickView('${p.name}', ${p.price}, '${p.image}'); toggleSearch()">
+                    <img src="${p.image}" class="w-12 h-12 rounded object-cover" alt="${p.name}">
+                    <div>
+                        <p class="font-semibold text-clay-900">${p.name}</p>
+                        <p class="text-sm text-clay-500">$${p.price}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Cart
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const panel = document.getElementById('cart-panel');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => sidebar.classList.add('hidden'), 300);
+            }
+        }
+
+        function addToCart(name, price, image) {
+            const existing = cart.find(item => item.name === name);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ name, price, image, qty: 1 });
+            }
+            updateCart();
+            showToast(`${name} added to cart`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        function updateQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) removeFromCart(index);
+            else updateCart();
+        }
+
+        function updateCart() {
+            const badge = document.getElementById('cart-badge');
+            const items = document.getElementById('cart-items');
+            const subtotal = document.getElementById('cart-subtotal');
+            const total = document.getElementById('cart-total');
+            
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            badge.textContent = count;
+            
+            if (cart.length === 0) {
+                items.innerHTML = `
+                    <div class="text-center text-clay-400 py-12">
+                        <i class="fas fa-shopping-basket text-4xl mb-4"></i>
+                        <p>Your cart is empty</p>
+                    </div>`;
+            } else {
+                items.innerHTML = cart.map((item, i) => `
+                    <div class="flex gap-4 mb-6 pb-6 border-b border-clay-100">
+                        <img src="${item.image}" class="w-20 h-20 rounded-lg object-cover" alt="${item.name}">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-clay-900">${item.name}</h4>
+                            <p class="text-terracotta-500 font-bold">$${item.price}</p>
+                            <div class="flex items-center gap-3 mt-2">
+                                <button onclick="updateQty(${i}, -1)" class="quantity-btn rounded">-</button>
+                                <span class="text-sm font-medium w-4 text-center">${item.qty}</span>
+                                <button onclick="updateQty(${i}, 1)" class="quantity-btn rounded">+</button>
+                                <button onclick="removeFromCart(${i})" class="ml-auto text-clay-400 hover:text-terracotta-500"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            const subtotalAmt = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            subtotal.textContent = `$${subtotalAmt.toFixed(2)}`;
+            total.textContent = `$${subtotalAmt.toFixed(2)}`;
+        }
+
+        function checkout() {
+            if (cart.length === 0) {
+                showToast('Your cart is empty!');
+                return;
+            }
+            const loader = document.getElementById('checkout-loader');
+            loader.style.display = 'block';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                cart = [];
+                updateCart();
+                toggleCart();
+                showToast('Order placed successfully! Thank you.');
+            }, 2000);
+        }
+
+        // Wishlist
+        function toggleWishlist() {
+            const sidebar = document.getElementById('wishlist-sidebar');
+            const panel = document.getElementById('wishlist-panel');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                setTimeout(() => panel.classList.remove('translate-x-full'), 10);
+            } else {
+                panel.classList.add('translate-x-full');
+                setTimeout(() => sidebar.classList.add('hidden'), 300);
+            }
+        }
+
+        function toggleWishlistItem(name, price, image) {
+            const existing = wishlist.find(item => item.name === name);
+            if (existing) {
+                wishlist = wishlist.filter(item => item.name !== name);
+                showToast(`${name} removed from wishlist`);
+            } else {
+                wishlist.push({ name, price, image });
+                showToast(`${name} added to wishlist`);
+            }
+            updateWishlist();
+            updateWishlistButtons();
+        }
+
+        function updateWishlist() {
+            const items = document.getElementById('wishlist-items');
+            if (wishlist.length === 0) {
+                items.innerHTML = `
+                    <div class="text-center text-clay-400 py-12">
+                        <i class="far fa-heart text-4xl mb-4"></i>
+                        <p>Your wishlist is empty</p>
+                    </div>`;
+            } else {
+                items.innerHTML = wishlist.map((item, i) => `
+                    <div class="flex gap-4 mb-6 pb-6 border-b border-clay-100">
+                        <img src="${item.image}" class="w-20 h-20 rounded-lg object-cover" alt="${item.name}">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-clay-900">${item.name}</h4>
+                            <p class="text-terracotta-500 font-bold">$${item.price}</p>
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="addToCart('${item.name}', ${item.price}, '${item.image}')" class="text-sm text-terracotta-500 font-semibold hover:underline">Add to Cart</button>
+                                <button onclick="removeFromWishlist(${i})" class="text-sm text-clay-400 hover:text-clay-600">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function removeFromWishlist(index) {
+            const name = wishlist[index].name;
+            wishlist.splice(index, 1);
+            updateWishlist();
+            updateWishlistButtons();
+            showToast(`${name} removed from wishlist`);
+        }
+
+        function updateWishlistButtons() {
+            document.querySelectorAll('.wishlist-btn').forEach(btn => {
+                const isActive = wishlist.some(item => item.name === btn.dataset.name);
+                btn.classList.toggle('active', isActive);
+                btn.querySelector('i').className = isActive ? 'fas fa-heart' : 'far fa-heart';
+            });
+        }
+
+        // Compare
+        function toggleCompare(name, price, image) {
+            const existing = compareList.find(item => item.name === name);
+            if (existing) {
+                compareList = compareList.filter(item => item.name !== name);
+            } else if (compareList.length < 3) {
+                compareList.push({ name, price, image });
+            } else {
+                showToast('You can only compare up to 3 items');
+                return;
+            }
+            updateCompareBar();
+        }
+
+        function updateCompareBar() {
+            const bar = document.getElementById('compare-bar');
+            const count = document.getElementById('compare-count');
+            const items = document.getElementById('compare-items');
+            
+            count.textContent = compareList.length;
+            
+            if (compareList.length > 0) {
+                bar.classList.add('visible');
+                const existingItems = items.querySelectorAll('.compare-thumb');
+                existingItems.forEach(el => el.remove());
+                
+                compareList.forEach(item => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'compare-thumb w-12 h-12 rounded-lg overflow-hidden border-2 border-clay-200';
+                    thumb.innerHTML = `<img src="${item.image}" class="w-full h-full object-cover" alt="${item.name}">`;
+                    items.appendChild(thumb);
+                });
+            } else {
+                bar.classList.remove('visible');
+            }
+        }
+
+        function clearCompare() {
+            compareList = [];
+            updateCompareBar();
+        }
+
+        function showCompareModal() {
+            const modal = document.getElementById('compare-modal');
+            const content = document.getElementById('compare-content');
+            
+            content.innerHTML = `
+                <table class="w-full text-left">
+                    <thead>
+                        <tr>
+                            <th class="pb-4 border-b border-clay-200">Feature</th>
+                            ${compareList.map(item => `<th class="pb-4 border-b border-clay-200 text-center">${item.name}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="py-4 border-b border-clay-100 font-semibold">Image</td>
+                            ${compareList.map(item => `<td class="py-4 border-b border-clay-100 text-center"><img src="${item.image}" class="w-24 h-24 object-cover rounded-lg mx-auto" alt="${item.name}"></td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="py-4 border-b border-clay-100 font-semibold">Price</td>
+                            ${compareList.map(item => `<td class="py-4 border-b border-clay-100 text-center text-terracotta-500 font-bold">$${item.price}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="py-4 border-b border-clay-100 font-semibold">Material</td>
+                            ${compareList.map(item => `<td class="py-4 border-b border-clay-100 text-center">${products.find(p => p.name === item.name)?.material || 'Stoneware'}</td>`).join('')}
+                        </tr>
+                        <tr>
+                            <td class="py-4 border-b border-clay-100 font-semibold">Action</td>
+                            ${compareList.map(item => `<td class="py-4 border-b border-clay-100 text-center"><button onclick="addToCart('${item.name}', ${item.price}, '${item.image}'); closeCompareModal()" class="btn-primary text-white px-4 py-2 rounded-full text-sm">Add to Cart</button></td>`).join('')}
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeCompareModal() {
+            document.getElementById('compare-modal').classList.add('hidden');
+        }
+
+        // Product filtering
+        function renderProducts(filter) {
+            const grid = document.getElementById('product-grid');
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+            
+            document.getElementById('product-count').textContent = `Showing ${filtered.length} products`;
+            
+            grid.innerHTML = filtered.map(p => `
+                <div class="card-hover group">
+                    <div class="image-zoom rounded-2xl overflow-hidden mb-4 bg-clay-50 aspect-[3/4] relative">
+                        <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="bg-white text-clay-900 px-4 py-2 rounded-full text-sm font-semibold cursor-pointer" onclick="quickView('${p.name}', ${p.price}, '${p.image}')">Quick View</span>
+                        </div>
+                        <button onclick="toggleWishlistItem('${p.name}', ${p.price}, '${p.image}')" class="absolute top-4 right-4 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-clay-400 hover:text-terracotta-500 transition-colors wishlist-btn" data-name="${p.name}">
+                            <i class="far fa-heart"></i>
+                        </button>
+                        <div class="absolute top-4 left-4 flex gap-2">
+                            <input type="checkbox" id="compare-${p.id}" class="compare-checkbox hidden" onchange="toggleCompare('${p.name}', ${p.price}, '${p.image}')">
+                            <label for="compare-${p.id}" class="w-8 h-8 bg-white/90 rounded-full flex items-center justify-center text-xs font-bold text-clay-400 border border-clay-200 cursor-pointer hover:border-terracotta-500 transition-colors">VS</label>
+                        </div>
+                    </div>
+                    <h3 class="font-serif text-lg font-semibold text-clay-900">${p.name}</h3>
+                    <p class="text-clay-500 text-sm mb-2">${p.desc}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-terracotta-500 font-bold">$${p.price}</span>
+                        <button onclick="addToCart('${p.name}', ${p.price}, '${p.image}')" class="w-8 h-8 rounded-full bg-clay-100 hover:bg-terracotta-500 hover:text-white flex items-center justify-center transition-all">
+                            <i class="fas fa-plus text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateWishlistButtons();
+        }
+
+        function filterProducts(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-clay-900', 'text-white');
+                btn.classList.add('text-clay-700');
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('bg-clay-900', 'text-white');
+                    btn.classList.remove('text-clay-700');
+                }
+            });
+            renderProducts(category);
+        }
+
+        function sortProducts(sortType) {
+            // Sort products array
+            const sorted = [...products];
+            switch(sortType) {
+                case 'price-low':
+                    sorted.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    sorted.sort((a, b) => b.price - a.price);
+                    break;
+                case 'bestselling':
+                    sorted.sort((a, b) => b.id - a.id);
+                    break;
+                default:
+                    sorted.sort((a, b) => a.id - b.id);
+            }
+            // Update products and re-render
+            products.length = 0;
+            products.push(...sorted);
+            const currentFilter = document.querySelector('.filter-btn.bg-clay-900')?.dataset.filter || 'all';
+            renderProducts(currentFilter);
+            showToast(`Sorted by: ${sortType.replace('-', ' ')}`);
+        }
+
+        function loadMoreProducts() {
+            showToast('Loading more pieces...');
+            // Simulate loading delay
+            setTimeout(() => {
+                showToast('All pieces loaded!');
+            }, 1000);
+        }
+
+        // Quick View
+        function quickView(name, price, image) {
+            const product = products.find(p => p.name === name);
+            const modal = document.getElementById('quick-view-modal');
+            const content = document.getElementById('quick-view-content');
+            content.innerHTML = `
+                <div class="aspect-square bg-clay-50">
+                    <img src="${image}" class="w-full h-full object-cover" alt="${name}">
+                </div>
+                <div class="p-8 md:p-12 flex flex-col justify-center">
+                    <span class="text-terracotta-500 font-medium tracking-widest uppercase text-xs mb-2">Handmade</span>
+                    <h2 class="font-serif text-3xl font-bold text-clay-900 mb-4">${name}</h2>
+                    <p class="text-3xl font-bold text-clay-900 mb-6">$${price}</p>
+                    <p class="text-clay-600 mb-8 leading-relaxed">${product?.desc || 'Each piece is individually hand-thrown on the potter\'s wheel, trimmed, bisque-fired, glazed, and high-fired to 2300°F. Slight variations in size and glaze are celebrated signs of the handmade process.'}</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-8 text-sm">
+                        <div>
+                            <span class="text-clay-400">Material</span>
+                            <p class="font-semibold text-clay-900">${product?.material || 'Stoneware'}</p>
+                        </div>
+                        <div>
+                            <span class="text-clay-400">Dimensions</span>
+                            <p class="font-semibold text-clay-900">${product?.dimensions || 'Varies'}</p>
+                        </div>
+                        <div>
+                            <span class="text-clay-400">Weight</span>
+                            <p class="font-semibold text-clay-900">${product?.weight || 'Varies'}</p>
+                        </div>
+                        <div>
+                            <span class="text-clay-400">Shipping</span>
+                            <p class="font-semibold text-clay-900">3-5 days</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-center gap-3 text-sm text-clay-600">
+                            <i class="fas fa-check text-terracotta-500"></i> Food safe & lead-free
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-clay-600">
+                            <i class="fas fa-check text-terracotta-500"></i> Microwave & dishwasher safe
+                        </div>
+                        <div class="flex items-center gap-3 text-sm text-clay-600">
+                            <i class="fas fa-check text-terracotta-500"></i> Ships in 3-5 business days
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <button onclick="addToCart('${name}', ${price}, '${image}'); closeQuickView()" class="flex-1 btn-primary text-white py-4 rounded-full font-semibold">
+                            Add to Cart
+                        </button>
+                        <button onclick="toggleWishlistItem('${name}', ${price}, '${image}')" class="w-14 h-14 border-2 border-clay-200 rounded-full flex items-center justify-center hover:border-terracotta-500 hover:text-terracotta-500 transition-colors">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+        }
+
+        function closeQuickView() {
+            document.getElementById('quick-view-modal').classList.add('hidden');
+        }
+
+        // Forms
+        function handleSubscribe(e) {
+            e.preventDefault();
+            showToast('Welcome to the Kiln Club! Check your inbox for 10% off.');
+            e.target.reset();
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const loader = document.getElementById('contact-loader');
+            loader.style.display = 'block';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                showToast('Message sent! We\'ll reply within 24 hours.');
+                e.target.reset();
+            }, 1500);
+        }
+
+        function handleWorkshopSubmit(e) {
+            e.preventDefault();
+            const loader = document.getElementById('workshop-loader');
+            loader.style.display = 'block';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                showToast('Booking request sent! Check your email for confirmation.');
+                e.target.reset();
+                participants = 1;
+                document.getElementById('participant-count').textContent = '1';
+            }, 1500);
+        }
+
+        function adjustParticipants(delta) {
+            participants = Math.max(1, Math.min(12, participants + delta));
+            document.getElementById('participant-count').textContent = participants;
+        }
+
+        function bookWorkshop(name) {
+            navigateTo('contact');
+            document.getElementById('workshop-select').value = name;
+            setTimeout(() => {
+                document.getElementById('workshop-select').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        // FAQ
+        function toggleFaq(btn) {
+            const content = btn.nextElementSibling;
+            const icon = btn.querySelector('i');
+            content.classList.toggle('hidden');
+            icon.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        // Stats animation
+        function animateStats() {
+            const stats = [
+                { id: 'stat-1', target: 2847, suffix: '' },
+                { id: 'stat-2', target: 1250, suffix: '+' },
+                { id: 'stat-3', target: 340, suffix: '' },
+                { id: 'stat-4', target: 8, suffix: '' }
+            ];
+            
+            stats.forEach(stat => {
+                const el = document.getElementById(stat.id);
+                if (!el) return;
+                let current = 0;
+                const increment = stat.target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= stat.target) {
+                        current = stat.target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = Math.floor(current) + stat.suffix;
+                }, 30);
+            });
+        }
+
+        // Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Video placeholder
+        function playVideo(el) {
+            showToast('Video player loading...');
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-md');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+
+        // Close search on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('search-dropdown').classList.remove('open');
+                closeQuickView();
+                closeCompareModal();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts('all');
+            
+            // Intersection Observer for stats
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateStats();
+                        observer.disconnect();
+                    }
+                });
+            });
+            const statsSection = document.getElementById('stat-1');
+            if (statsSection) observer.observe(statsSection);
+        });
+    </script>
+</body>
+</html>
